@@ -1,0 +1,146 @@
+KGG Iptv (antigo IPTV Player) - v2.20
+==================================
+Não usa .exe próprio, então o Controle Inteligente de Aplicativos do Windows 11 não bloqueia.
+
+COMO USAR
+1. Extraia TODOS os arquivos desta pasta juntos.
+2. Dê dois cliques em "Iniciar KGG Iptv.bat".
+   - Se o Python não estiver instalado, o arquivo oferece instalar pelo winget (ou baixe em python.org/downloads).
+   (Não abra de dentro do zip: extraia tudo primeiro.)
+3. O navegador abre o player. Para fechar de vez: Ajustes > Encerrar o app.
+
+ASSISTIR DENTRO DO APP (NOVO NA 2.3)
+- Canais, filmes e episódios abrem numa tela própria dentro do app, sem janela externa.
+- Séries: o próximo episódio começa sozinho e cada um é marcado como visto. Filmes/episódios retomam de onde parou.
+- Atalhos: Espaço pausa | F ou duplo clique = tela cheia | setas ←/→ pulam 10s | ↑/↓ trocam de canal (TV) ou volume |
+  N/P próximo/anterior | M mudo | Esc volta. Botão "Externo" abre o mesmo vídeo no VLC/mpv.
+- TV ao vivo usa o componente hls.js: na PRIMEIRA vez o app baixa e guarda (precisa de internet). Se sua rede bloquear,
+  baixe https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js e salve como hls.min.js ao lado do iptvplayer.pyw.
+- O navegador não toca alguns formatos (vídeo HEVC/H.265, áudio AC3/DTS). Nesses casos aparece o aviso e o botão
+  "Abrir no player externo". Ajustes > Reprodução permite escolher sempre o player externo.
+
+GUIA DE PROGRAMAÇÃO (EPG)
+- Na aba TV, cada canal mostra o programa que está passando agora, o horário e uma barra de progresso.
+  Passe o mouse para ver a sinopse e o que vem depois. Atualiza sozinho a cada minuto.
+- Funciona em playlists Xtream e depende de o provedor fornecer o guia: canais sem guia ficam só com o nome.
+
+ESCOLHER O PLAYER EXTERNO
+- Ao clicar num canal, filme ou episódio, o app pergunta em qual programa abrir
+  (VLC, mpv, MPC-HC, MPC-BE, PotPlayer, SMPlayer, KMPlayer, Kodi - os instalados são detectados sozinhos).
+- Marque "Lembrar minha escolha" para abrir direto nas próximas vezes.
+- Em Ajustes > Player de vídeo você escolhe: Automático, Perguntar sempre ou abrir direto num player,
+  e pode adicionar qualquer outro programa ("+ Adicionar programa...").
+- O Reprodutor de Mídia do Windows não funciona com IPTV (erro 0xC00D0035).
+
+CONTROLE PARENTAL (CONTEÚDO ADULTO)
+- Categorias com nomes como "Adultos", "XXX", "+18", "Erótico" ficam OCULTAS em Filmes, Séries e TV.
+- Ajustes > Controle parental: criar a primeira senha, trocar a senha e incluir outras palavras-chave.
+- O botão "🔒 Adulto" (no topo das telas) pede a senha e libera o conteúdo por 30 minutos; depois bloqueia sozinho.
+- A senha é guardada só como hash em %APPDATA%\KGGIptv\parental.json. Se esquecer: feche o app e apague esse arquivo.
+
+Dados (playlists, favoritos, vistos, player): %APPDATA%\KGGIptv\data.json
+
+PROBLEMAS
+- "Página não encontrada (404)" ou tela antiga: havia uma cópia antiga rodando em segundo plano.
+  A versão 2.2.1 resolve sozinha ao abrir "Iniciar KGG Iptv.bat". Se persistir, rode "Encerrar KGG Iptv.bat" e abra de novo.
+
+=== NOVO: PLAYER EMBUTIDO ===
+Filmes, séries e TV ao vivo agora abrem DENTRO do app (sem janela externa).
+ - Esc ou "Voltar": fecha | Espaço/K: pausa | F ou duplo clique: tela cheia
+ - Setas ←/→: -10s/+10s (filmes) | ↑/↓: trocar de canal (TV) ou volume
+ - N / P: próximo / anterior | M: mudo
+ - Séries: ao terminar um episódio, o próximo começa sozinho e é marcado como visto.
+ - Filmes/episódios retomam de onde você parou.
+ - TV ao vivo (HLS) usa o componente hls.js, baixado automaticamente na 1a vez
+   (precisa de internet). Offline: coloque o arquivo hls.min.js ao lado do iptvplayer.pyw.
+ - O navegador não toca alguns formatos (HEVC/H.265, áudio AC3/DTS). Nesse caso o app
+   mostra o motivo e o botão "Abrir no player externo" (VLC etc.).
+ - Ajustes > Reprodução: escolha "No próprio app" ou "Em player externo".
+
+=== NOVO (2.5): FAVORITOS E TELAS DE DETALHES ===
+ - Início: botão "★ Favoritos" ao lado da busca abre a tela de Favoritos (Filmes, Séries e TV separados).
+ - Filmes e séries têm uma ★ no canto do cartaz (como nos canais): clique para favoritar (fica amarela).
+ - Filme: ao clicar, abre uma tela com capa de fundo, sinopse, elenco, "Assistir/Continuar",
+   "Favoritar" e "Trailer no YouTube". Ao fechar o vídeo, volta para essa tela.
+ - Série: a tela de temporadas agora mostra capa de fundo, sinopse, ★ Favoritar e "Trailer no YouTube".
+ - Se o provedor não informa sinopse/trailer, o botão de trailer faz uma busca no YouTube pelo nome.
+
+=== 2.6: TEMAS E ATALHO DE FAVORITOS ===
+ - Botão "★ Favoritos" também em Filmes, Séries e TV.
+ - Temas: Wave Dark, Escuro, Claro (novo, cinza suave), Flix (preto + vermelho), Oceano, Aurora,
+   Cinematic (novo: vinho + dourado). Ajustes > Tema.
+
+=== 2.7: TRAILER DO YOUTUBE ===
+ - O botão agora procura o vídeo real: usa o trailer informado pelo provedor (aceita ID ou link)
+   ou pesquisa no YouTube pelo título limpo (sem [4K], (ano), DUBLADO etc.) + "filme/série trailer oficial"
+   e abre direto o primeiro vídeo. Se a busca automática falhar, abre a página de resultados.
+
+=== 2.8 ===
+ - Botão de trailer do YouTube removido (app mais simples e leve).
+
+=== 2.9: JOGOS DO DIA ===
+ - Nova aba "Jogos" (abaixo de TV): jogos do dia de Futebol (Brasileirão, Copa do Brasil, Libertadores,
+   Champions, Premier League, LaLiga, Serie A, Bundesliga, Ligue 1 e outras), NBA e NFL, em linhas separadas,
+   com os escudos dos times, horário local, placar e situação (Em breve / AO VIVO / Encerrado).
+ - Clique num jogo para destacá-lo no quadro grande do topo.
+ - Setas ◀ ▶ mudam o dia; a tela atualiza sozinha a cada 1 minuto.
+ - Botões "Procurar nos seus canais" abrem a aba TV já filtrada (Premiere, SporTV, ESPN...).
+ - Os dados vêm da internet (ESPN); precisa de conexão.
+
+=== 2.10: CANAL DO JOGO ===
+ - Cada jogo mostra "Costuma passar em: ..." (canais habituais da competição no Brasil) e, no quadro de destaque,
+   também o que a ESPN informa (emissoras dos EUA). É uma indicação geral: os direitos mudam e a emissora de um
+   jogo específico pode ser diferente. Os botões 📡 abrem a aba TV filtrada pelo canal.
+
+=== 2.11: UFC + EMISSORAS AO VIVO ===
+ - Nova linha "UFC" na aba Jogos: um cartão por evento, com o evento principal (fotos, cartel e categoria),
+   horário da luta principal e as demais lutas do card no quadro de destaque.
+ - Emissoras: o app consulta a ESPN ao vivo e mostra as emissoras que ela informa ("ESPN informa (EUA)").
+   Para o Brasil não existe fonte gratuita com a emissora de cada jogo; por isso continua a indicação
+   "Costuma passar em: ..." (lista por competição, baseada em conhecimento geral e que pode estar desatualizada).
+
+=== 2.12: EVENTOS DO DIA NA ABA TV ===
+ - No topo da aba TV há um painel fixo (não rola com a lista de canais) que passa, um a um e sozinho
+   a cada 8 segundos, os eventos de hoje (futebol, NBA, NFL, UFC) com os canais que costumam transmitir.
+ - Setas ‹ › e bolinhas trocam de evento; o painel pausa com o mouse em cima.
+ - "Na sua lista: SporTV (3)" mostra quantos canais com esse nome existem na SUA playlist; clique para filtrar.
+ - A aba Jogos não foi alterada.
+
+=== 2.13: PAINÉIS DE VÍDEO FIXOS (TV e Jogos) ===
+ - Aba TV: painel fixo no topo que TRANSMITE (vídeo) o conteúdo "CONTEÚDOS EM ALTA" da sua lista IPTV.
+ - Aba Jogos: painel fixo no topo que transmite "EVENTOS DO DIA", também da sua lista IPTV.
+ - Os painéis não rolam com a página. Começam sem som (🔇 Ativar som). ⏮ ⏭ trocam de item, ⛶ abre em tela cheia.
+ - O app procura uma categoria (ou canal) com esse nome na sua lista. Se o seu provedor usa outro nome,
+   use "✎ Trocar conteúdo" e escolha a categoria. "⏻ Desligar" para o painel (não usa sua conexão IPTV).
+ - Atenção: o painel usa uma conexão da sua conta enquanto toca. Se o seu provedor limita a 1 conexão,
+   desligue o painel ao assistir em outro aparelho. Ele para sozinho ao sair da aba e ao abrir a tela cheia.
+ - Canais ao vivo (HLS) precisam do hls.js (baixado na 1a vez, com internet).
+
+v2.14 - Novo nome e logo: o app agora se chama "KGG Iptv" (logo redondo, nome abaixo do logo, ícone .ico novo, imagem da tela inicial).
+        Seus dados continuam em %APPDATA%\KGGIptv (pasta mantida para não perder playlists/favoritos).
+      - Corrigido o botão "Atualizar" da aba Jogos: agora ignora o cache, mostra "Atualizando..." e avisa com uma mensagem quando termina (ou se falhar).
+
+v2.15 - A pasta de dados agora é %APPDATA%\KGGIptv. Na primeira abertura o app COPIA tudo da pasta antiga (%APPDATA%\IPTVPlayer: playlists, favoritos, vistos, senha) para a nova; a antiga pode ser apagada depois.
+      - "Trocar conteúdo" dos painéis (TV e Jogos) agora aceita um LINK: vídeo/transmissão ao vivo do YouTube (watch?v=, youtu.be, /live/, lista de reprodução) ou link direto .m3u8/.mp4.
+        Links de canal (@nome) não funcionam: abra a transmissão no YouTube e copie o link do vídeo. Alguns vídeos proíbem ser exibidos fora do YouTube; nesse caso use "Tela cheia", que abre o link no YouTube.
+
+v2.16 - Jogos de futebol agora mostram o CANAL REAL de cada jogo, lido do guia do site Mantos do Futebol (mantosdofutebol.com.br/guia-de-jogos-tv-hoje-ao-vivo).
+        O app lê a página no máximo 1 vez a cada 10 minutos (e no mínimo 30 s entre consultas) e cruza horário (Brasília) + nomes dos times.
+        Se o jogo não estiver no guia, aparece o texto "Costuma passar em" de antes. Canais do YouTube viram o botão "▶ YouTube @canal".
+        NBA, NFL e UFC continuam como antes. O guia é de terceiros: se o site mudar o layout, o app volta ao texto geral sem dar erro.
+
+v2.17 - Corrigido: Copa do Brasil não aparecia (o código da liga na ESPN estava errado: o certo é bra.copa_do_brazil).
+      - Jogos de futebol que estão no guia de TV (Mantos do Futebol) mas não vieram da ESPN agora também aparecem no app (com times, horário e canais, sem placar/logo).
+      - "Tela cheia" do painel com link do YouTube agora coloca o próprio vídeo em tela cheia (antes tentava abrir outra aba).
+
+v2.18 - Adicionar playlist: um link M3U do tipo ".../get.php?username=...&password=...&type=m3u_plus" agora é reconhecido como conta Xtream (carrega canais, filmes e séries pela API).
+      - Se o endereço https:// não conectar, o app tenta http:// (e o contrário) e guarda o que funcionou.
+      - Se o servidor bloquear o programa (HTTP 401/403/884...), o app tenta outros "User-Agent" (VLC, okhttp, navegador).
+      - Falha ao adicionar agora abre uma janela com o motivo real (não só uma mensagem rápida) e a playlist com erro não fica salva.
+
+v2.19 - Abas Filmes e Séries agora também têm o painel de vídeo fixo no topo (mesmos botões da aba TV: ⏮ ⏭, som, tela cheia, trocar conteúdo — categoria ou link do YouTube —, desligar).
+        Padrão: procura na sua lista uma categoria "Filmes em alta" / "Séries em alta" / "em alta" / "lançamentos" / "conteúdos em alta". Se não achar, use "✎ Trocar conteúdo".
+        O painel só toca na aba aberta; para ao sair da aba ou abrir a tela cheia. O botão "Desligar" vale para todos os painéis.
+
+v2.20 - Filmes e Séries: o painel de vídeo, o título/busca e as categorias (com a barra de rolagem horizontal) ficam fixos; só a grade de capas rola.
+      - Todas as barras de rolagem do app (verticais e horizontais) agora têm o mesmo visual da aba Jogos: finas (6 px), cantos arredondados e a cor do tema escolhido.

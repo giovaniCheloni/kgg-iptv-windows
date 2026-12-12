@@ -1,4 +1,4 @@
-KGG Iptv (antigo IPTV Player) - v2.20
+KGG Iptv (antigo IPTV Player) - v2.22
 ==================================
 Não usa .exe próprio, então o Controle Inteligente de Aplicativos do Windows 11 não bloqueia.
 
@@ -142,5 +142,7 @@ v2.19 - Abas Filmes e Séries agora também têm o painel de vídeo fixo no topo
         Padrão: procura na sua lista uma categoria "Filmes em alta" / "Séries em alta" / "em alta" / "lançamentos" / "conteúdos em alta". Se não achar, use "✎ Trocar conteúdo".
         O painel só toca na aba aberta; para ao sair da aba ou abrir a tela cheia. O botão "Desligar" vale para todos os painéis.
 
+v2.22 - Canais abrem mais rápido: pré-carrega o canal ao passar o mouse, início do player mais leve, falha mais cedo (15 s) quando o link não responde e cache de redirecionamentos no servidor local. A aba TV lembra a última categoria e tem o botão "⏮ último canal".
+v2.21 - Início: todos os cards com o mesmo tamanho. TV: o painel de vídeo foi removido (mais espaço para os canais). Ao assistir um canal, a tecla ← (ou C, ou o botão "☰ Canais") abre por cima do vídeo uma lista translúcida de categorias e canais; o canal atual continua passando até você escolher outro. Esc, → ou ✕ fecham a lista.
 v2.20 - Filmes e Séries: o painel de vídeo, o título/busca e as categorias (com a barra de rolagem horizontal) ficam fixos; só a grade de capas rola.
       - Todas as barras de rolagem do app (verticais e horizontais) agora têm o mesmo visual da aba Jogos: finas (6 px), cantos arredondados e a cor do tema escolhido.

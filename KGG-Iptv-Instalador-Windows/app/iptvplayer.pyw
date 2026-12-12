@@ -4,7 +4,7 @@ import json, os, re, sys, time, shutil, socket, tempfile, threading, subprocess,
 import http.server, socketserver
 import urllib.request, urllib.parse, urllib.error
 
-APP_VERSION = "2.20-py"
+APP_VERSION = "2.22-py"
 HERE = os.path.dirname(os.path.abspath(__file__))
 FIXED = ("127.0.0.1", 17845)
 IS_WIN = os.name == "nt"
@@ -701,7 +701,22 @@ def rewrite_m3u8(text, base):
             out.append(prox_url(urllib.parse.urljoin(base, t)))
     return "\n".join(out) + "\n"
 
+RES_CACHE = {}   # url pedida -> (url final após redirecionamentos, hora)
+MAN_CACHE = {}   # url do manifesto -> (texto reescrito, hora)  (vale poucos segundos; serve para o pré-carregamento)
+
 def upstream_open(target, rng):
+    r, err = _upstream_open(RES_CACHE[target][0] if (target in RES_CACHE and time.time() - RES_CACHE[target][1] < 180) else target, rng)
+    if r is None and target in RES_CACHE:
+        RES_CACHE.pop(target, None)
+        r, err = _upstream_open(target, rng)
+    if r is not None and not rng and len(RES_CACHE) < 500:
+        try:
+            fin = r.geturl()
+            if fin and fin != target and urllib.parse.urlparse(fin).path.lower().endswith(".m3u8"): RES_CACHE[target] = (fin, time.time())
+        except Exception: pass
+    return r, err
+
+def _upstream_open(target, rng):
     host = urllib.parse.urlparse(target).netloc
     uas = list(USER_AGENTS)
     if host in UA_OK: uas = [UA_OK[host]] + [x for x in uas if x != UA_OK[host]]
@@ -710,7 +725,7 @@ def upstream_open(target, rng):
         hdrs = {"User-Agent": ua, "Accept": "*/*"}
         if rng: hdrs["Range"] = rng
         try:
-            r = urllib.request.urlopen(urllib.request.Request(target, headers=hdrs), timeout=20)
+            r = urllib.request.urlopen(urllib.request.Request(target, headers=hdrs), timeout=12)
             UA_OK[host] = ua
             return r, None
         except urllib.error.HTTPError as e:
@@ -805,9 +820,12 @@ class H(http.server.BaseHTTPRequestHandler):
                        "<b>Encerrar KGG Iptv.bat</b> primeiro.</p>" % HERE)
                 self.send(500, msg, "text/html; charset=utf-8")
             else: self.send(404, b"", "text/plain")
-    def stream(self, target):
+    def stream(self, target, pf=False):
         if not target.lower().startswith(("http://", "https://")): return self.send(400, "URL inválida", "text/plain; charset=utf-8")
         rng = self.headers.get("Range")
+        mc = MAN_CACHE.pop(target, None) if not pf else None
+        if mc and not rng and time.time() - mc[1] < 4:
+            return self.send(200, mc[0], "application/vnd.apple.mpegurl")
         r, err = upstream_open(target, rng)
         if r is None:
             if isinstance(err, urllib.error.HTTPError):
@@ -818,7 +836,11 @@ class H(http.server.BaseHTTPRequestHandler):
             final = r.geturl()
             if urllib.parse.urlparse(final).path.lower().endswith(".m3u8") or "mpegurl" in ctype.lower():
                 txt = r.read(3000000).decode("utf-8", "replace")
-                return self.send(200, rewrite_m3u8(txt, final), "application/vnd.apple.mpegurl")
+                out = rewrite_m3u8(txt, final)
+                if pf and not rng:
+                    if len(MAN_CACHE) > 60: MAN_CACHE.clear()
+                    MAN_CACHE[target] = (out, time.time())
+                return self.send(200, out, "application/vnd.apple.mpegurl")
             self.send_response(r.status)
             self.send_header("Content-Type", ctype or "application/octet-stream")
             cl, cr = r.headers.get("Content-Length"), r.headers.get("Content-Range")
@@ -849,7 +871,7 @@ class H(http.server.BaseHTTPRequestHandler):
             return self.send(403, "acesso negado", "text/plain; charset=utf-8")
         if method == "GET" and path == "/api/stream":
             t = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("u", [""])[0]
-            return self.stream(t)
+            return self.stream(t, urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query).get("pf", [""])[0] == "1")
         if method == "GET" and path == "/hls.js":
             d = hls_js()
             if d is None: return self.send(502, "não foi possível obter o hls.js", "text/plain; charset=utf-8")

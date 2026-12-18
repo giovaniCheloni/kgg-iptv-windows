@@ -105,6 +105,57 @@ input.s,select.s,input.f{background:var(--sf);border:1px solid var(--sf2);color:
 .ch .it>div{min-width:0;flex:1}
 .rf.spin .ri{display:inline-block;animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
 .empty{text-align:center;color:var(--mu);padding:70px 20px}.empty h1{color:var(--tx)}.eb{width:100%;max-width:880px;aspect-ratio:16/9;object-fit:contain;border-radius:22px;display:block;margin:0 auto 20px;box-shadow:0 12px 40px #0008;background:var(--sf)}
+/* ===== Barra lateral recolhível (v2.18): trilho arredondado que abre para a direita ===== */
+@media (min-width:621px),(orientation:landscape){
+html nav{position:fixed!important;z-index:60;left:10px;top:10px;bottom:10px;height:auto!important;width:76px!important;margin:0!important;padding:12px 0!important;border-radius:30px!important;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;transition:width .16s ease;align-items:flex-start!important;justify-content:flex-start!important;box-shadow:0 8px 30px #0009;border:1px solid rgba(0,200,230,.22);box-sizing:border-box}
+html nav::-webkit-scrollbar{display:none}
+html nav .lg,html nav .nv{width:calc(100% - 16px)!important;margin:0 0 4px 8px!important;display:flex!important;align-items:center;gap:14px;text-align:left!important;white-space:nowrap;padding:9px 14px!important;box-sizing:border-box;border-radius:20px!important}
+html nav .lg{margin-bottom:10px!important}
+html nav .lg img{width:44px!important;height:44px!important;flex:none}
+html nav .lg b{display:inline!important;font-size:17px!important}
+html nav .nv{font-size:0!important}
+html nav .nv i{margin:0!important;font-size:24px!important;flex:none;width:30px;text-align:center;display:block}
+html nav .nv[data-p=set]{margin-top:auto!important}
+html nav.open,html nav:focus-within{width:250px!important}
+@media (hover:hover){html nav:hover:not(.shut){width:250px!important}}
+html nav.open .nv,html nav:focus-within .nv{font-size:17px!important}
+@media (hover:hover){html nav:hover:not(.shut) .nv{font-size:17px!important}}
+html nav.open .nv i,html nav:hover:not(.shut) .nv i{font-size:24px!important}
+html main{margin-left:96px!important;width:calc(100% - 96px)!important;transition:filter .16s}
+html nav.open~main{filter:brightness(.5)}
+@media (hover:hover){html nav:hover:not(.shut)~main{filter:brightness(.5)}}
+html.tv nav{width:84px!important;left:12px;top:12px;bottom:12px;padding:14px 0!important}
+html.tv nav.open{width:290px!important}
+html.tv nav.open .nv,html.tv nav.open .lg b{font-size:21px!important}
+html.tv nav .nv i{font-size:28px!important;width:34px}
+html.tv nav .lg img{width:52px!important;height:52px!important}
+html.tv main{margin-left:108px!important;width:calc(100% - 108px)!important}
+}
+@media (orientation:landscape) and (max-height:500px){
+html:not(.tv) nav{width:62px!important;left:6px;top:6px;bottom:6px}
+html:not(.tv) nav.open{width:230px!important}
+html:not(.tv) nav .lg{display:none!important}
+html:not(.tv) nav .nv{padding:7px 10px!important;margin-bottom:2px!important}
+html:not(.tv) nav .nv i{font-size:22px!important}
+html:not(.tv) main{margin-left:78px!important;width:calc(100% - 78px)!important}
+}
+
+/* ===== v2.23: Início com cabeçalho congelado; Filmes/Séries com categorias à esquerda e cards à direita ===== */
+#home.pg.on{display:flex;flex-direction:column;height:100%;overflow:hidden;box-sizing:border-box}
+#home .top{flex:none}#hscroll{flex:1;min-height:0;overflow:auto;margin-right:-12px;padding-right:12px}
+@media (min-width:700px){
+ #movies.pg.on,#series.pg.on{display:grid;grid-template-columns:270px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);column-gap:16px;height:100%;box-sizing:border-box;overflow:hidden}
+ #moviestop,#seriestop{grid-column:1/3;grid-row:1}
+ #moviescat,#seriescat{grid-column:1;grid-row:2;background:var(--sf);border-radius:18px;padding:10px;overflow-y:auto;min-height:0}
+ #moviescat .chips,#seriescat .chips{flex-direction:column;overflow:visible;gap:3px;padding:0}
+ #moviescat .chip,#seriescat .chip{background:transparent;border-radius:12px;padding:11px 16px;white-space:normal;font-size:15px}
+ #moviescat .chip:hover,#seriescat .chip:hover{background:var(--sf2)}
+ #moviescat .chip.on,#seriescat .chip.on{background:var(--sf2);color:var(--ac);font-weight:700;box-shadow:none}
+ #moviescat p,#seriescat p{margin:10px 8px 2px!important;font-size:12px}
+ #moviesscroll,#seriesscroll{grid-column:2;grid-row:2/4;min-height:0;overflow:auto}
+ #moviespnlh,#seriespnlh{grid-column:1;grid-row:3;height:152px;margin-top:12px;overflow:hidden;border-radius:16px}
+ #movies.pg.on,#series.pg.on{grid-template-rows:auto minmax(0,1fr) auto}
+}
 </style></head><body>
 <nav><div class="lg"><img src="/icon.png" alt="KGG Iptv"><b>KGG Iptv</b></div>
 <div class="nv on" data-p="home"><i>⌂</i>Início</div><div class="nv" data-p="movies"><i>🎬</i>Filmes</div><div class="nv" data-p="series"><i>🎞</i>Séries</div><div class="nv" data-p="tv"><i>📺</i>TV</div><div class="nv" data-p="games"><i>🏆</i>Jogos</div><div class="nv" data-p="set" style="margin-top:auto"><i>⚙</i>Ajustes</div></nav>
@@ -156,12 +207,12 @@ function rowOf(title,arr,kind){if(!arr.length)return'';if(kind!=='x')arr.forEach
 function home(){const el=$('#home');if(!cur()||!(D.live.length+D.movie.length+D.series.length)){el.innerHTML=empty();return}
  D.movie.forEach((x,i)=>x._i=i);D.series.forEach((x,i)=>x._i=i);D.live.forEach((x,i)=>x._i=i);
  const hs=[...D.movie.filter(x=>x.logo).slice(0,3),...D.series.filter(x=>x.logo).slice(0,2)];
- let h=`<div class="top"><h1>Início</h1><input class="s" id="gs" placeholder="Buscar filmes, séries e canais..."><button class="btn g sm" id="gfav" title="Meus favoritos"><span style="color:#ffc928">★</span> Favoritos</button>${rbtn()}</div>`;
+ let h=`<div class="top"><h1>Início</h1><input class="s" id="gs" placeholder="Buscar filmes, séries e canais..."><button class="btn g sm" id="gfav" title="Meus favoritos"><span style="color:#ffc928">★</span> Favoritos</button>${rbtn()}</div>`;const topH=h;h='';
  if(hs.length)h+=`<div class="hero" id="hero"><div class="hbg" id="hbg"></div><img class="hpo" id="hpo" referrerpolicy="no-referrer" alt=""><div class="tx"><span class="badge" id="hb"></span><h1 id="ht"></h1><p id="hs" style="color:var(--mu)"></p><button class="btn" id="hp">▶ Assistir</button></div><div class="dots">${hs.map((_,i)=>`<b data-i="${i}"></b>`).join('')}</div></div>`;
  const rec=REC.map(u=>[...D.live,...D.movie].find(x=>x.url===u)).filter(Boolean);
  h+=rowOf('Continuar assistindo',rec,'x')+rowOf('Filmes adicionados recentemente',D.movie.slice(0,20),'movie')+rowOf('Séries atualizadas recentemente',D.series.slice(0,20),'series')+rowOf('Mais bem avaliados',[...D.movie].sort((a,b)=>parseFloat(b.rating||0)-parseFloat(a.rating||0)).slice(0,20),'movie');
  const fv=D.live.filter(x=>FAV.has(x.url));if(fv.length)h+=`<h2>Meus canais</h2><div class="row">${fv.slice(0,30).map(x=>`<div class="card lv" data-k="live" data-i="${x._i}"><div class="p">${im(x.logo)}</div><div class="n">${esc(x.name)}</div></div>`).join('')}</div>`;
- el.innerHTML=h;
+ el.innerHTML=topH+'<div id="hscroll">'+h+'</div>';
  if(hs.length){const show=i=>{heroI=i;const x=hs[i];$('#hbg').style.backgroundImage=`url('${x.logo}')`;const hp=$('#hpo');hp.classList.remove('ph');hp.onerror=()=>{hp.onerror=null;hp.src=PH;hp.classList.add('ph')};hp.src=x.logo;$('#hb').textContent=x.kind==='movie'?'Filme':'Série';$('#ht').textContent=x.name;$('#hs').textContent=x.group+(x.rating&&x.rating!=='0'?' · ★ '+String(x.rating).slice(0,3):'');$('#hp').onclick=()=>open(x);document.querySelectorAll('.dots b').forEach((b,j)=>b.classList.toggle('on',j===i))};
   show(0);document.querySelectorAll('.dots b').forEach(b=>b.onclick=()=>show(+b.dataset.i));heroT=setInterval(()=>show((heroI+1)%hs.length),7000)}
  $('#gfav').onclick=()=>go('fav');$('#gs').onkeydown=e=>{if(e.key==='Enter'){tvQ=e.target.value;tvCat='Todos';go('tv')}}}
@@ -577,4 +628,14 @@ async function series(x){const p=cur();if(!p||p.type!=='xtream'){toast('Séries 
    $('#sfv').onclick=()=>{const on=toggleFav(x);$('#sfv').textContent=on?'★ Nos favoritos':'☆ Favoritar';$('#sfv').classList.toggle('on',on)};
    const nb=$('#nx');if(nb)nb.onclick=()=>startEp(nxt.url)};
   upd();draw()}catch(e){$('#box').innerHTML=`<p>Erro: ${esc(e)}</p><button class="btn g" onclick="closeM()">Fechar</button>`}}
+
+/* barra lateral: toque/clique abre; escolher uma aba fecha */
+(function(){const nav=document.querySelector('nav');if(!nav)return;
+const port=()=>matchMedia('(max-width:620px) and (orientation:portrait)').matches;
+nav.addEventListener('click',e=>{if(port())return;const it=e.target.closest('.nv');
+ if(it){nav.classList.remove('open');nav.classList.add('shut');return}
+ nav.classList.toggle('open')});
+nav.addEventListener('mouseleave',()=>nav.classList.remove('shut'));
+document.addEventListener('click',e=>{if(!nav.contains(e.target))nav.classList.remove('open')},true);
+})();
 </script></body></html>

@@ -4,7 +4,7 @@ import json, os, re, sys, time, shutil, socket, tempfile, threading, subprocess,
 import http.server, socketserver
 import urllib.request, urllib.parse, urllib.error
 
-APP_VERSION = "2.22-py"
+APP_VERSION = "2.24-py"
 HERE = os.path.dirname(os.path.abspath(__file__))
 FIXED = ("127.0.0.1", 17845)
 IS_WIN = os.name == "nt"
@@ -484,6 +484,7 @@ def api_games(date, tz_min, force=False):
     out.sort(key=lambda e: e["start"])
     try:
         attach_guide(out, force); out.extend(guide_only(out, lo, hi, date)); out.sort(key=lambda e: e["start"])
+        fill_logos(out)
     except Exception: pass
     res = {"games": out, "date": date}
     GAMES_CACHE[ck] = (time.time(), res)
@@ -585,6 +586,50 @@ def guide_only(out, lo, hi, date):
                     "league": re.sub(r"\s*\(.*?\)\s*$", "", r["comp"]) or "Futebol", "start": st.strftime("%Y-%m-%dT%H:%MZ"), "state": state,
                     "status": "Horário previsto pelo guia" if state != "pre" else "", "t1": tm(r["a"]), "t2": tm(r["b"]), "venue": "", "tv": [], "guide": r["ch"], "src": "guia"})
     return res[:40]
+
+
+# ---------- escudos: índice nome->logo das ligas (ESPN /teams), usado quando o jogo vem só do guia de TV ----------
+TEAMIDX = {"t": 0.0, "rows": []}
+def team_index():
+    import concurrent.futures as _cf
+    if TEAMIDX["rows"] and time.time() - TEAMIDX["t"] < 86400: return TEAMIDX["rows"]
+    if TEAMIDX["t"] and time.time() - TEAMIDX["t"] < 300: return TEAMIDX["rows"]
+    TEAMIDX["t"] = time.time()
+    def one(slug):
+        u = "%s/soccer/%s/teams?limit=200" % (GAMES_BASE, slug)
+        req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0", "Accept": "application/json"})
+        with urllib.request.urlopen(req, timeout=10) as r: data = json.loads(r.read().decode("utf-8", "replace"))
+        out = []
+        for sp in data.get("sports") or []:
+            for lg in sp.get("leagues") or []:
+                for it in lg.get("teams") or []:
+                    t = it.get("team") or it
+                    logo = t.get("logo") or ((t.get("logos") or [{}])[0] or {}).get("href", "")
+                    if logo: out.append(({"n": _toks(t.get("displayName")), "s": _toks(t.get("shortDisplayName")), "f": _fold(t.get("displayName"))}, logo))
+        return out
+    rows = []
+    with _cf.ThreadPoolExecutor(max_workers=8) as ex:
+        for f in [ex.submit(one, s) for s, _ in SOCCER]:
+            try: rows += f.result(timeout=30)
+            except Exception: pass
+    if rows: TEAMIDX["rows"] = rows
+    return TEAMIDX["rows"]
+
+def fill_logos(games):
+    todo = [t for g in games if g.get("sport") == "soccer" for t in (g["t1"], g["t2"]) if not t.get("logo")]
+    if not todo: return
+    rows = team_index()
+    if not rows: return
+    for t in todo:
+        q, f = _toks(t.get("name")), _fold(t.get("name"))
+        best, bs = "", 0.0
+        for k, logo in rows:
+            if f and f == k["f"]: best, bs = logo, 9; break
+            for c in (k["n"], k["s"]):
+                if q and c and q <= c or (q and c and c <= q):
+                    sc = len(q & c) / len(q | c)
+                    if sc > bs: best, bs = logo, sc
+        if best and bs >= 0.5: t["logo"] = best
 
 def api_vlclog():
     try:
